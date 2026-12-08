@@ -165,6 +165,16 @@ Download the latest [lua-language-server release](https://github.com/LuaLS/lua-l
 | `[d`         | Previous diagnostic (shown in a float)|
 | `]d`         | Next diagnostic (shown in a float)|
 
+#### Completion
+
+In files with a language server, suggestions show as you type.
+
+| Key | Action |
+|-----|--------|
+| `Tab` / `Shift`+`Tab` | Next / previous suggestion |
+| `Enter`      | Accept the selected suggestion, with the import or snippet that comes with it |
+| `Ctrl`+`e`   | Close the suggestions |
+
 #### Other cool features
 
 ##### Plugins
