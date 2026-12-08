@@ -51,7 +51,7 @@
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
     "t-lang.nvim": {
-      "rev": "d10375b035cb47abd26a3d12b6a63faa240db135",
+      "rev": "16da8cea8f37048b3a613412533b52206dd3747c",
       "src": "https://github.com/lkurcak/t-lang.nvim"
     },
     "telescope.nvim": {
