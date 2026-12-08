@@ -587,6 +587,36 @@ vim.lsp.enable('lua_ls')
 -- Inlay hints
 vim.lsp.inlay_hint.enable()
 
+-- Completion: in a buffer with a language server, suggestions from it show as you type (set up
+-- on LspAttach, below). Nothing is selected until you pick it, and the selected item's
+-- documentation shows beside the menu.
+vim.opt.completeopt = { 'menuone', 'noselect', 'popup' }
+
+-- Tab and Shift+Tab move through the menu, and Enter accepts the selected item. Without a menu,
+-- Tab and Shift+Tab keep Neovim's meaning: jump within a snippet, or insert a tab.
+vim.keymap.set('i', '<Tab>', function()
+    if vim.fn.pumvisible() == 1 then
+        return '<C-n>'
+    elseif vim.snippet.active({ direction = 1 }) then
+        return '<Cmd>lua vim.snippet.jump(1)<CR>'
+    end
+    return '<Tab>'
+end, { expr = true, desc = 'Next completion item' })
+vim.keymap.set('i', '<S-Tab>', function()
+    if vim.fn.pumvisible() == 1 then
+        return '<C-p>'
+    elseif vim.snippet.active({ direction = -1 }) then
+        return '<Cmd>lua vim.snippet.jump(-1)<CR>'
+    end
+    return '<S-Tab>'
+end, { expr = true, desc = 'Previous completion item' })
+vim.keymap.set('i', '<CR>', function()
+    if vim.fn.pumvisible() == 1 and vim.fn.complete_info({ 'selected' }).selected ~= -1 then
+        return '<C-y>'
+    end
+    return '<CR>'
+end, { expr = true, desc = 'Accept the selected completion item' })
+
 -- Leap
 vim.keymap.set({ 'n', 'x', 'o' }, 's', '<Plug>(leap)')
 vim.keymap.set('n', 'S', '<Plug>(leap-from-window)')
@@ -896,6 +926,17 @@ vim.api.nvim_create_autocmd('LspAttach', {
         vim.keymap.set('n', '<C-A-f>', function()
             vim.lsp.buf.format { async = true }
         end, opts)
+
+        -- Complete as you type, from the server alone: Neovim made it the buffer's 'omnifunc'.
+        -- autotrigger asks the server again as you type when its last answer was partial, as
+        -- rust-analyzer's often is; without it, names would be missing from the menu.
+        -- Accepting an item also applies what comes with it, such as an import or a snippet.
+        local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+        if client:supports_method('textDocument/completion') then
+            vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+            vim.bo[ev.buf].complete = 'o'
+            vim.bo[ev.buf].autocomplete = true
+        end
     end,
 })
 
