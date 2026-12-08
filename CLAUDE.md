@@ -25,7 +25,9 @@ nvim --headless -c 'lua vim.pack.update(nil, { target = "lockfile", force = true
 nvim --headless -c 'lua print(vim.fn.execute("messages"))' -c 'qa'
 ```
 
-A plugin removed from `init.lua` stays on disk until `vim.pack.del({ 'name' })` deletes it.
+A plugin removed from `init.lua` stays on disk until `vim.pack.del({ 'name' })` deletes it, and
+until then Neovim writes it back into the lockfile. So when a change removes a plugin, run that
+in the scratch data directories before testing it, and in the live config when deploying it.
 
 ## Testing a change
 
