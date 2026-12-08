@@ -72,21 +72,33 @@ local http_dependencies = {
         feature = 'sending HTTP requests with Kulala',
         advice = 'Install curl and ensure `curl` is available in Neovim\'s PATH.',
     },
+}
+
+local treesitter_dependencies = {
     {
         command = 'tree-sitter',
-        feature = 'optional Kulala parsing, highlighting, and formatting',
-        advice = 'Install it with `cargo install tree-sitter-cli`.',
+        feature = 'building Treesitter parsers for syntax highlighting, including Kulala\'s',
+        advice = 'Install tree-sitter-cli 0.26.1 or later, for example with `cargo install --locked tree-sitter-cli`.',
+    },
+    {
+        command = { 'cc', 'gcc', 'clang', 'zig', 'cl' },
+        feature = 'compiling Treesitter parsers',
+        advice = 'Install a C compiler: GCC, Clang, Zig, or MSVC.',
     },
 }
 
 local function check_dependency(dependency, severity)
-    if vim.fn.executable(dependency.command) == 1 then
-        local path = vim.fn.exepath(dependency.command)
-        vim.health.ok(string.format('`%s` found at `%s` (%s)', dependency.command, path, dependency.feature))
-        return
+    -- `command` is one executable, or a list of alternatives of which any will do
+    local commands = type(dependency.command) == 'table' and dependency.command or { dependency.command }
+    for _, command in ipairs(commands) do
+        if vim.fn.executable(command) == 1 then
+            local path = vim.fn.exepath(command)
+            vim.health.ok(string.format('`%s` found at `%s` (%s)', command, path, dependency.feature))
+            return
+        end
     end
 
-    local message = string.format('`%s` not found (%s)', dependency.command, dependency.feature)
+    local message = string.format('`%s` not found (%s)', table.concat(commands, '`, `'), dependency.feature)
     vim.health[severity](message, dependency.advice)
 end
 
@@ -100,6 +112,7 @@ end
 function M.check()
     check_group('Core dependencies', core_dependencies, 'error')
     check_group('Language tooling', language_dependencies, 'warn')
+    check_group('Syntax highlighting', treesitter_dependencies, 'warn')
     check_group('HTTP tooling', http_dependencies, 'warn')
 end
 

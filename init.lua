@@ -293,14 +293,52 @@ end, {
 
 -- Free keys: <C-a> <C-x> <C-t> <C-n> (<C-N> - on chromebook this one opens a new window, not recommended)
 
-vim.keymap.set('n', '<C-s>', '<Cmd>w<CR>', { noremap = true, silent = true })       -- Save
-vim.keymap.set('i', '<C-s>', '<Esc><Cmd>w<CR>', { noremap = true, silent = true })  -- Save
-vim.keymap.set('n', '<C-S>', '<Cmd>wa<CR>', { noremap = true, silent = true })      -- Save all
-vim.keymap.set('i', '<C-S>', '<Esc><Cmd>wa<CR>', { noremap = true, silent = true }) -- Save all
+-- Write every modified buffer, like :wall. Oil applies the edits of all its buffers in a
+-- single write and refuses a second one while the first is in progress, so :wall fails
+-- after moving a file between two oil buffers. Here oil is saved once, for all of them.
+local function save_all()
+    local oil_modified = false
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        local buftype = vim.bo[buf].buftype
+        if vim.bo[buf].modified and (buftype == '' or buftype == 'acwrite') then
+            if vim.bo[buf].filetype == 'oil' then
+                oil_modified = true
+            else
+                local ok, err = pcall(vim.api.nvim_buf_call, buf, function() vim.cmd.update() end)
+                if not ok then
+                    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ':~:.')
+                    local message = tostring(err):match('E%d+:.*') or tostring(err)
+                    vim.notify(string.format('Save all: %s: %s', name ~= '' and name or '[No Name]', message),
+                        vim.log.levels.ERROR)
+                end
+            end
+        end
+    end
+    if oil_modified then
+        require('oil').save()
+    end
+end
+
+-- Neovim reads <C-S> as <C-s>, so save all is Ctrl+Shift+S (<C-S-s>). Terminals with the kitty
+-- keyboard protocol (Ghostty, kitty, WezTerm, foot) send it; others send Ctrl+S, which saves.
+vim.keymap.set('n', '<C-s>', '<Cmd>w<CR>', { silent = true, desc = 'Save' })
+vim.keymap.set('i', '<C-s>', '<Esc><Cmd>w<CR>', { silent = true, desc = 'Save' })
+vim.keymap.set({ 'n', 'i' }, '<C-S-s>', function()
+    vim.cmd.stopinsert()
+    save_all()
+end, { desc = 'Save all' })
 vim.keymap.set('n', '<C-a>', '', { noremap = true, silent = true })                 -- Noop
 vim.keymap.set('n', '<C-x>', '', { noremap = true, silent = true })                 -- Noop
-vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end)
-vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end)
+-- Neovim's [d and ]d jump between diagnostics; show the one jumped to in a float.
+vim.diagnostic.config({
+    jump = {
+        on_jump = function(diagnostic, bufnr)
+            if diagnostic then
+                vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
+            end
+        end,
+    },
+})
 vim.keymap.set('n', '<C-z>', '<Cmd>u<CR>', { noremap = true, silent = true })
 vim.keymap.set('n', '<C-y>', '<Cmd>redo<CR>', { noremap = true, silent = true })
 vim.keymap.set('n', 'u', '<Nop>', { noremap = true, silent = true })
@@ -331,14 +369,10 @@ vim.api.nvim_create_autocmd('PackChanged', {
 })
 
 vim.pack.add({
-    gh('tpope/vim-sensible'),
     gh('tpope/vim-abolish'),
 
     -- Reload changed files
     gh('djoshea/vim-autoread'),
-
-    -- Run test under cursor with :RustTest
-    gh('rust-lang/rust.vim'),
 
     -- Git integration
     gh('tpope/vim-fugitive'),
@@ -346,8 +380,7 @@ vim.pack.add({
 
     -- Shared dependencies
     gh('nvim-lua/plenary.nvim'),
-    gh('nvim-tree/nvim-web-devicons'),
-    gh('echasnovski/mini.icons'),
+    gh('nvim-mini/mini.icons'),
 
     -- Color scheme
     { src = gh('catppuccin/nvim'),    name = 'catppuccin' },
@@ -374,10 +407,7 @@ vim.pack.add({
     gh('mbbill/undotree'),
 
     -- Show info about rust crates in `Cargo.toml`
-    { src = gh('saecki/crates.nvim'), version = 'v0.4.0' },
-
-    -- Harpoon
-    gh('theprimeagen/harpoon'),
+    { src = gh('saecki/crates.nvim'), version = vim.version.range('*') },
 
     -- Oil
     gh('stevearc/oil.nvim'),
@@ -441,6 +471,8 @@ require('catppuccin').setup({
 vim.api.nvim_command('colorscheme catppuccin')
 
 require('mini.icons').setup()
+-- Serve plugins that ask for nvim-web-devicons (telescope) from mini.icons
+require('mini.icons').mock_nvim_web_devicons()
 
 require('trouble').setup({
     win = { position = 'right' },
@@ -451,8 +483,28 @@ require('crates').setup()
 -- Git conflict: co/ct/cb/c0 choose ours/theirs/both/none, ]x/[x jump between conflicts
 require('git-conflict').setup()
 
+-- Treesitter: nvim-treesitter installs parsers and their queries, and Neovim highlights with
+-- them once told to start. Building a parser takes the tree-sitter CLI and a C compiler
+-- (`:checkhealth nvim-treesitter`); installing a parser that is already there does nothing.
+if vim.fn.executable('tree-sitter') == 1 then
+    require('nvim-treesitter').install({
+        'bash', 'css', 'diff', 'fish', 'git_config', 'git_rebase', 'gitattributes', 'gitcommit',
+        'gitignore', 'go', 'gomod', 'html', 'javascript', 'json', 'ocaml', 'rust', 'toml', 'tsx',
+        'typescript', 'yaml',
+    })
+end
+vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('TreesitterHighlight', { clear = true }),
+    callback = function(ev)
+        -- A filetype without a parser keeps its regex syntax highlighting.
+        pcall(vim.treesitter.start, ev.buf)
+    end,
+})
+
 vim.pack.add({
-    { src = gh('mistweaverco/kulala.nvim'), name = 'kulala' },
+    -- Kulala 6 and later run requests through kulala-core, which went closed-source and needs a
+    -- license token; 5.x sends them with curl.
+    { src = gh('mistweaverco/kulala.nvim'), name = 'kulala', version = vim.version.range('5') },
 }, {
     confirm = false,
     load = false,
@@ -614,8 +666,24 @@ vim.keymap.set('n', 'S', '<Plug>(leap-from-window)')
 require('leap').opts.equivalence_classes = { ' \t\r\n', '([{', ')]}', '\'"`' }
 
 -- Use the traversal keys to repeat the previous motion without
--- explicitly invoking Leap:
-require('leap.user').set_repeat_keys('<enter>', '<backspace>')
+-- explicitly invoking Leap (`:h leap-traversal`):
+do
+    local clever = require('leap.user').with_traversal_keys
+    vim.keymap.set({ 'n', 'x', 'o' }, '<CR>', function()
+        require('leap').leap({ ['repeat'] = true, opts = clever('<CR>', '<BS>') })
+    end, { desc = 'Repeat leap forward' })
+    vim.keymap.set({ 'n', 'x', 'o' }, '<BS>', function()
+        require('leap').leap({ ['repeat'] = true, opts = clever('<BS>', '<CR>'), backward = true })
+    end, { desc = 'Repeat leap backward' })
+
+    -- Keep Enter's own meaning in quickfix and location lists, and in the command-line window.
+    local group = vim.api.nvim_create_augroup('LeapKeepEnter', { clear = true })
+    local function keep_enter(ev)
+        vim.keymap.set('n', '<CR>', '<CR>', { buffer = ev.buf })
+    end
+    vim.api.nvim_create_autocmd('FileType', { group = group, pattern = 'qf', callback = keep_enter })
+    vim.api.nvim_create_autocmd('CmdwinEnter', { group = group, callback = keep_enter })
+end
 
 -- Automatic paste after remote yank operations:
 vim.api.nvim_create_autocmd('User', {
@@ -664,11 +732,22 @@ do
     end
 end
 
--- Harpoon
-local harpoon_term = require('harpoon.term')
-vim.keymap.set("n", "<C-j>", function() harpoon_term.gotoTerminal(1) end, { noremap = true })
-vim.keymap.set("n", "<C-k>", function() harpoon_term.gotoTerminal(2) end, { noremap = true })
-vim.keymap.set("n", "<C-l>", function() harpoon_term.gotoTerminal(3) end, { noremap = true })
+-- Terminals: each key goes to its own terminal, opened the first time and kept running in
+-- the background while you're elsewhere.
+local terminals = {}
+local function goto_terminal(index)
+    local buf = terminals[index]
+    if buf and vim.api.nvim_buf_is_valid(buf) then
+        vim.api.nvim_set_current_buf(buf)
+    else
+        vim.cmd.terminal()
+        terminals[index] = vim.api.nvim_get_current_buf()
+        vim.bo.bufhidden = 'hide'
+    end
+end
+vim.keymap.set('n', '<C-j>', function() goto_terminal(1) end, { desc = 'Terminal 1' })
+vim.keymap.set('n', '<C-k>', function() goto_terminal(2) end, { desc = 'Terminal 2' })
+vim.keymap.set('n', '<C-l>', function() goto_terminal(3) end, { desc = 'Terminal 3' })
 
 -- Oil
 require("oil").setup({
@@ -833,9 +912,15 @@ vim.keymap.set('n', '<C-b>', telescopeBuiltin.buffers, {})
 vim.keymap.set('n', 'u', vim.cmd.UndotreeToggle, { noremap = true, silent = true })
 
 -- Trouble (this needs to be configured, just tested how it works)
-vim.keymap.set('n', 'M', function() require('trouble').toggle() end)
-vim.keymap.set('n', '<leader>xw', function() require('trouble').toggle('workspace_diagnostics') end)
-vim.keymap.set('n', '<leader>xd', function() require('trouble').toggle('document_diagnostics') end)
+vim.keymap.set('n', 'M', function()
+    -- Toggle the last Trouble list, or the diagnostics if none was opened yet
+    local trouble = require('trouble.api')
+    trouble.toggle(trouble.last_mode and 'last' or 'diagnostics')
+end)
+vim.keymap.set('n', '<leader>xw', function() require('trouble').toggle('diagnostics') end)
+vim.keymap.set('n', '<leader>xd', function()
+    require('trouble').toggle({ mode = 'diagnostics', filter = { buf = 0 } })
+end)
 vim.keymap.set('n', '<leader>xq', function() require('trouble').toggle('quickfix') end)
 vim.keymap.set('n', '<leader>xl', function() require('trouble').toggle('loclist') end)
 vim.keymap.set('n', 'gR', function() require('trouble').toggle('lsp_references') end)
@@ -845,9 +930,6 @@ vim.keymap.set('n', 'gR', function() require('trouble').toggle('lsp_references')
 vim.api.nvim_create_autocmd('LspAttach', {
     group = vim.api.nvim_create_augroup('UserLspConfig', {}),
     callback = function(ev)
-        -- Enable completion triggered by <c-x><c-o>
-        vim.bo[ev.buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
-
         -- Buffer local mappings.
         -- See `:help vim.lsp.*` for documentation on any of the below functions
         local opts = { buffer = ev.buf }
@@ -855,7 +937,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
         vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
         vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
         vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
-        vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help, opts)
         vim.keymap.set('n', '<space>wa', vim.lsp.buf.add_workspace_folder, opts)
         vim.keymap.set('n', '<space>wr', vim.lsp.buf.remove_workspace_folder, opts)
         vim.keymap.set('n', '<space>wl', function()
@@ -864,7 +945,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
         vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition, opts)
         vim.keymap.set('n', '<C-r>', vim.lsp.buf.rename, opts)
         vim.keymap.set({ 'n', 'v' }, '<C-a>', vim.lsp.buf.code_action, opts)
-        vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
+        -- nowait: run at once instead of waiting 'timeoutlen' for Neovim's grn/gra/grr/gri/grt/grx,
+        -- which this shadows in LSP buffers (rename, code action etc. have their own keys here)
+        vim.keymap.set('n', 'gr', vim.lsp.buf.references, { buffer = ev.buf, nowait = true })
         vim.keymap.set('n', '<A-f>', function()
             vim.lsp.buf.format { async = true }
         end, opts)
