@@ -373,7 +373,6 @@ vim.pack.add({
 
     -- Git integration
     gh('tpope/vim-fugitive'),
-    gh('akinsho/git-conflict.nvim'),
 
     -- Shared dependencies
     gh('nvim-lua/plenary.nvim'),
@@ -475,8 +474,8 @@ require('trouble').setup({
 
 require('crates').setup()
 
--- Git conflict: co/ct/cb/c0 choose ours/theirs/both/none, ]x/[x jump between conflicts
-require('git-conflict').setup()
+-- Merge conflicts: co/ct/cb/c0 keep ours/theirs/both/neither, ]x/[x jump between conflicts
+require('config.conflict').setup()
 
 -- Treesitter: nvim-treesitter installs parsers and their queries, and Neovim highlights with
 -- them once told to start. Building a parser takes the tree-sitter CLI and a C compiler

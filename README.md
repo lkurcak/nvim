@@ -187,6 +187,10 @@ Press `-` to open [`oil`](https://github.com/stevearc/oil.nvim) file viewer. Cre
 
 Press `Ctrl`+`g` or enter command `:Git` to open [`fugitive`](https://github.com/tpope/vim-fugitive). Use `=` to expand files. Use `-` to stage/unstage files or parts of the code. Press `cc` to commit staged changes. Enter command `:Git push` to push commits.
 
+###### Merge conflicts
+
+In a file with merge conflicts, each conflict is highlighted. Press `co`, `ct`, `cb` or `c0` to keep ours, theirs, both or neither, for the conflict under the cursor or for every conflict in a visual selection. Press `]x` and `[x` to jump to the next and previous conflict.
+
 ##### Commands
 
 | Command | Action |
