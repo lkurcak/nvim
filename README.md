@@ -131,10 +131,6 @@ cargo install --features lsp --locked taplo-cli
 
 Download the latest [lua-language-server release](https://github.com/LuaLS/lua-language-server/releases), extract it, and add its `bin` directory to your `PATH`.
 
-##### Kulala HTTP support
-
-Install `curl` to send requests from `.http` and `.rest` files. Kulala is kept on version 5: later versions send requests through kulala-core, which is closed source and needs a license token.
-
 </details>
 
 ### Key bindings
@@ -180,11 +176,6 @@ Press `-` to open [`oil`](https://github.com/stevearc/oil.nvim) file viewer. Cre
 ###### Git interaction
 
 Press `Ctrl`+`g` or enter command `:Git` to open [`fugitive`](https://github.com/tpope/vim-fugitive). Use `=` to expand files. Use `-` to stage/unstage files or parts of the code. Press `cc` to commit staged changes. Enter command `:Git push` to push commits.
-
-###### HTTP requests
-
-Open a `.http` file to load [`kulala.nvim`](https://github.com/mistweaverco/kulala.nvim). Move the cursor over a HTTP request and press `Enter` to send it.
-
 
 ##### Commands
 

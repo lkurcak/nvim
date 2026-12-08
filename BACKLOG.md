@@ -2,10 +2,6 @@
 
 ## Now
 
-1. Owner: choose the HTTP client. Kulala is held at 5.x, which gets no more updates, because
-   6.x and later need a license token for the closed-source kulala-core. Stay on 5, request a
-   token, or switch to another client such as hurl.nvim.
-
 ## Later
 
 - Completion as you type, with Neovim 0.12's `'autocomplete'` and the LSP as a source. Today it
@@ -19,4 +15,5 @@
 
 ## Done
 
+- Remove kulala.nvim (#6)
 - Fix Ctrl+S, Treesitter highlighting and broken keys; drop four plugins, update the rest (#5)
