@@ -72,6 +72,12 @@ winget install BurntSushi.ripgrep.MSVC
 
 Git is also required for plugin installation and Git integration. Make sure the `git` command is available in your `PATH`.
 
+Syntax highlighting uses Treesitter parsers, which are built on first start. That needs the [`tree-sitter` CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) (0.26.1 or later, not from npm) and a C compiler:
+
+```sh
+cargo install --locked tree-sitter-cli
+```
+
 After installation, run `:checkhealth config` in Neovim to see which core and feature-specific dependencies are available.
 
 <details>
@@ -127,11 +133,7 @@ Download the latest [lua-language-server release](https://github.com/LuaLS/lua-l
 
 ##### Kulala HTTP support
 
-Install `curl` to send requests from `.http` and `.rest` files. For syntax highlighting and formatting, also install the `tree-sitter` CLI:
-
-```sh
-cargo install tree-sitter-cli
-```
+Install `curl` to send requests from `.http` and `.rest` files. Kulala is kept on version 5: later versions send requests through kulala-core, which is closed source and needs a license token.
 
 </details>
 
@@ -144,13 +146,16 @@ cargo install tree-sitter-cli
 | `Ctrl`+`z`   | Undo |
 | `Ctrl`+`y`   | Redo |
 | `Ctrl`+`s`   | Save file |
-| `Ctrl`+`S`   | Save all |
+| `Ctrl`+`Shift`+`s` | Save all. Needs a terminal with the kitty keyboard protocol (Ghostty, kitty, WezTerm, foot); elsewhere it saves the file |
 | `Ctrl`+`p`   | Open file (Follow with `Ctrl`+`a` to search all files) |
 | `Ctrl`+`f`   | Find text (Follow with `Ctrl`+`a` to search all files) |
 | `Alt`+`f`    | Format file |
 | `Ctrl`+`r`   | Rename |
 | `Ctrl`+`a`   | Code action |
 | `K`          | Show info |
+| `Ctrl`+`j` / `k` / `l` | Go to terminal 1 / 2 / 3, opening it the first time |
+| `u`          | Toggle the undo tree |
+| `M`          | Toggle the last [Trouble](https://github.com/folke/trouble.nvim) list (diagnostics at first) |
 
 #### Navigation
 
@@ -160,9 +165,9 @@ cargo install tree-sitter-cli
 | `gD`         | Go to *declaration* |
 | `gi`         | Go to *implementation*|
 | `gr`         | Find *references*|
-| `Space`+`d`  | Go to *type* definition|
-| `[d`         | Previous diagnostic|
-| `]d`         | Next diagnostic|
+| `Space`+`D`  | Go to *type* definition|
+| `[d`         | Previous diagnostic (shown in a float)|
+| `]d`         | Next diagnostic (shown in a float)|
 
 #### Other cool features
 
