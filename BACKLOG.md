@@ -2,9 +2,6 @@
 
 ## Now
 
-1. Replace git-conflict.nvim: unmaintained since December 2024, and it calls APIs that Neovim 0.12
-   deprecates (`vim.highlight`, `vim.validate` with a table) and Neovim 1.0 removes.
-
 ## Later
 
 - Drop plenary.nvim, which is no longer maintained, once telescope's `next` branch (no plenary,
@@ -12,6 +9,7 @@
 
 ## Done
 
+- Replace git-conflict.nvim with a conflict module of our own, same keys (#9)
 - Show diagnostic messages at the end of their line, the most severe first (#8)
 - Completion as you type from the language server, with `'autocomplete'` (#7)
 - Remove kulala.nvim (#6)
