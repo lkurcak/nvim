@@ -66,18 +66,10 @@ local language_dependencies = {
     },
 }
 
-local http_dependencies = {
-    {
-        command = 'curl',
-        feature = 'sending HTTP requests with Kulala',
-        advice = 'Install curl and ensure `curl` is available in Neovim\'s PATH.',
-    },
-}
-
 local treesitter_dependencies = {
     {
         command = 'tree-sitter',
-        feature = 'building Treesitter parsers for syntax highlighting, including Kulala\'s',
+        feature = 'building Treesitter parsers for syntax highlighting',
         advice = 'Install tree-sitter-cli 0.26.1 or later, for example with `cargo install --locked tree-sitter-cli`.',
     },
     {
@@ -113,7 +105,6 @@ function M.check()
     check_group('Core dependencies', core_dependencies, 'error')
     check_group('Language tooling', language_dependencies, 'warn')
     check_group('Syntax highlighting', treesitter_dependencies, 'warn')
-    check_group('HTTP tooling', http_dependencies, 'warn')
 end
 
 return M
