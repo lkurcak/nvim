@@ -9,7 +9,7 @@
 
 ## Done
 
-- Replace git-conflict.nvim with a conflict module of our own, same keys (#9)
+- Replace git-conflict.nvim with a conflict module of our own, same keys (#9, #10)
 - Show diagnostic messages at the end of their line, the most severe first (#8)
 - Completion as you type from the language server, with `'autocomplete'` (#7)
 - Remove kulala.nvim (#6)
