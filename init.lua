@@ -322,8 +322,12 @@ vim.keymap.set({ 'n', 'i' }, '<C-S-s>', function()
 end, { desc = 'Save all' })
 vim.keymap.set('n', '<C-a>', '', { noremap = true, silent = true })                 -- Noop
 vim.keymap.set('n', '<C-x>', '', { noremap = true, silent = true })                 -- Noop
--- Neovim's [d and ]d jump between diagnostics; show the one jumped to in a float.
+-- Show diagnostics' messages at the end of their line: of several on one line, the most severe,
+-- which also picks the sign. Neovim's [d and ]d jump between diagnostics; show the one jumped
+-- to in full, in a float.
 vim.diagnostic.config({
+    virtual_text = true,
+    severity_sort = true,
     jump = {
         on_jump = function(diagnostic, bufnr)
             if diagnostic then
