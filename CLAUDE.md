@@ -71,3 +71,4 @@ default branch, so it has to be true there.
 ## Decisions
 
 - T support stays off `main`, on the `t-lang` branch.
+- No HTTP client: the owner doesn't send HTTP requests from Neovim (kulala.nvim was removed).

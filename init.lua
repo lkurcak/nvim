@@ -42,13 +42,6 @@ vim.g.markdown_fenced_languages = {
     "ts=typescript"
 }
 
-vim.filetype.add({
-    extension = {
-        ['http'] = 'http',
-        ['rest'] = 'rest',
-    },
-})
-
 vim.api.nvim_create_user_command('FixLineEndings', function()
     vim.opt_local.fileformat = 'unix'
     vim.cmd([[%s/\r//ge]])
@@ -498,57 +491,6 @@ vim.api.nvim_create_autocmd('FileType', {
         pcall(vim.treesitter.start, ev.buf)
     end,
 })
-
-vim.pack.add({
-    -- Kulala 6 and later run requests through kulala-core, which went closed-source and needs a
-    -- license token; 5.x sends them with curl.
-    { src = gh('mistweaverco/kulala.nvim'), name = 'kulala', version = vim.version.range('5') },
-}, {
-    confirm = false,
-    load = false,
-})
-
-local kulala_loaded = false
-
-local function load_kulala()
-    if kulala_loaded then
-        return
-    end
-
-    vim.cmd.packadd('kulala')
-    require('kulala').setup({
-        global_keymaps = false,
-        global_keymaps_prefix = '<leader>R',
-        kulala_keymaps_prefix = '',
-    })
-
-    kulala_loaded = true
-end
-
-vim.api.nvim_create_autocmd('FileType', {
-    group = vim.api.nvim_create_augroup('KulalaLazyLoad', { clear = true }),
-    pattern = { 'http', 'rest' },
-    once = true,
-    callback = function()
-        load_kulala()
-    end,
-})
-
-vim.keymap.set({ 'n', 'v' }, '<leader>Rs', function()
-    load_kulala()
-    require('kulala').run()
-end, { desc = 'Send request' })
-
-vim.keymap.set({ 'n', 'v' }, '<leader>Ra', function()
-    load_kulala()
-    require('kulala').run_all()
-end, { desc = 'Send all requests' })
-
-vim.keymap.set('n', '<leader>Rb', function()
-    load_kulala()
-    require('kulala').scratchpad()
-end, { desc = 'Open scratchpad' })
-
 
 -- Delete buffers (terminals deleted without prompt)
 require('bufdel').setup({
