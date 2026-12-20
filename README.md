@@ -64,7 +64,7 @@ git clone https://github.com/lkurcak/nvim
 2. Install dependencies:
 
 ```powershell
-winget install git.git
+winget install Git.Git
 winget install BurntSushi.ripgrep.MSVC
 ```
 
