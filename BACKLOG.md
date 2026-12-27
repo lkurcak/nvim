@@ -2,6 +2,9 @@
 
 ## Now
 
+1. Owner: [which of nu, zsh, tmux and Ghostty you still use](backlog/cfg-tools.md): cfg has settings for
+   each, nothing sets them up, and three items under Later are work on them.
+
 ## Later
 
 ### nvim
@@ -36,9 +39,14 @@
 
 ### cfg
 
-- Light: `grep` in cfg's `powershell/profile.ps1` ignores what's piped to it and searches the current
-  folder instead: `'a needle' | grep needle` finds nothing of it. `Set-Alias grep rg`, in place of
-  the function, does both; tried in PowerShell 7.7 on Linux.
+- In Windows PowerShell, text piped from one program to another loses its accents, so
+  `git log | grep Kurčák` finds nothing. In cfg's `powershell/profile.ps1`, set
+  `[Console]::OutputEncoding` and `$OutputEncoding` to `[Text.UTF8Encoding]::new($false)`: it takes both.
+  And say above the PATH's lines that `grep` comes from there too, not only what the YubiKey needs.
+  Tried in PowerShell 7.7 on Linux, set to 5.1's encodings; not in 5.1, which only the PC has.
+- Light: With cfg's `git/config`, a branch pushed with a plain `git push` gets no upstream: `git pull` on
+  it fails, and `git-cleanup.nu` doesn't find it once it's merged. Add `push.autoSetupRemote = true`, and
+  `branch.autoSetupMerge = simple` for a branch made from `origin/main`. Tried: with both, each works.
 - [cfg's nu scripts](backlog/cfg-nu-scripts.md): `git-cleanup.nu` takes squash-merged branches for
   unmerged ones. The other two are to delete: one no longer runs, one rewrites files it shouldn't.
 - Light: Delete cfg's `alacritty.yml` and `windows/`: no repo mentions them, and Alacritty
@@ -53,6 +61,8 @@
 
 ## Done
 
+- A second review of cfg, which left three findings: two under Later, and one for the owner under Now
+- `grep` in PowerShell reads what's piped to it: it's Git's own now, not a function around `rg` (cfg#3)
 - A second review of nvim, which left five findings under Later
 - A review of cfg, which left five findings under Later
 - A review of nvim, which left five findings under Later
