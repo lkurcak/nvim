@@ -8,11 +8,25 @@
 
 - [`:FixLineEndingsRepo` rewrites files it shouldn't](backlog/fix-line-endings.md): it corrupts
   binary files, ignores `.gitattributes`, and with a subdirectory it rewrites the root's files.
+- Light: Require Neovim 0.13 (README, `CLAUDE.md`), before the next item: its `'autoread'` watches
+  files, so that item needs no timer and no `:checktime`, only deletions. Tried without vim-autoread
+  and the two autocmds: a changed file reloads in 0.1 s, and unsaved edits stay.
 - [Reload changed files without losing unsaved edits](backlog/file-reload.md): `load = true`
   sources vim-autoread twice, and the timer it leaves behind replaces unsaved edits.
 - Light: Open the `Ctrl`+`j`/`k`/`l` terminals in nu instead of making nu the `'shell'`. nu doesn't
   understand the `'shellpipe'` and `'shellredir'` Neovim gives it, so `:%!sort` replaces the lines
   with nu's error, and `:grep` and `:make` fail.
+- [`Ctrl`+`a` in the file and text search should search all files](backlog/telescope-all.md), as the
+  README says: it still hides `target/`, `node_modules/`, `Cargo.lock` and pictures. Without it,
+  folders like `src/build-target/` are hidden too.
+- `:Build` and `:Run` save only the current file, so with edits in two files, cargo runs the old text
+  of the other. Call `save_all`, in place of `save_current_file`, which nothing else uses.
+- Light: Two language server settings are never read. rust-analyzer's `bindingModeHints` and
+  `closureCaptureHints` take `enable`, not `enabled`, and denols takes `unstable` under
+  `settings.deno`, not in `init_options`: only there does it format `.svelte` files. Both tried.
+- Replace the undotree plugin (1,571 lines) with `nvim.undotree`, which comes with Neovim:
+  `packadd`, and `u` for `:Undotree`. It has no diff panel, and moving in it undoes and redoes as you
+  go. Tried on 0.12.7 and 0.13.0.
 - [Tests, and CI that starts the config](backlog/tests.md), as a shared forge workflow that
   t-lang.nvim can call too.
 - Light: [Tidy `init.lua` and the README](backlog/tidy.md): dead keymaps and settings, stale
@@ -39,6 +53,7 @@
 
 ## Done
 
+- A second review of nvim, which left five findings under Later
 - A review of cfg, which left five findings under Later
 - A review of nvim, which left five findings under Later
 - Replace git-conflict.nvim with a conflict module of our own, same keys (#9, #10)
